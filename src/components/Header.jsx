@@ -89,7 +89,7 @@ export default function Header() {
             <NavItem key={item.label} item={item} closeMenu={closeMenu} />
           ))}
           <a
-            href="#offices"
+            href="#hero-form"
             onClick={closeMenu}
             className="mt-3 border-2 border-brand bg-brand px-3.5 py-2.5 text-center font-display text-[15px] font-bold uppercase tracking-wider text-white transition-colors duration-200 hover:border-brand-dark hover:bg-brand-dark lg:mt-0 lg:py-1.5"
           >
