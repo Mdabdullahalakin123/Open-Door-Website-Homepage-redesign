@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { site } from '../data/site'
 
 const solid =
-  'border-2 border-brand bg-brand px-6 py-3.5 text-center font-nav text-sm font-bold uppercase tracking-wide text-white transition-colors duration-200 hover:border-brand-dark hover:bg-brand-dark'
+  'border-2 border-brand bg-brand px-6 py-3 text-center font-nav text-sm font-bold uppercase tracking-wide text-white transition-colors duration-200 hover:border-brand-dark hover:bg-brand-dark'
 const outline =
-  'border-2 border-white/80 px-6 py-3.5 text-center font-nav text-sm font-bold uppercase tracking-wide text-white transition-colors duration-200 hover:bg-white hover:text-ink'
+  'border-2 border-white/80 px-6 py-3 text-center font-nav text-sm font-bold uppercase tracking-wide text-white transition-colors duration-200 hover:bg-white hover:text-ink'
 const field =
-  'w-full rounded-lg border border-white/30 bg-black/25 px-4 py-3 text-[15px] text-white placeholder:text-white/70 transition-colors duration-200 focus:border-white focus:bg-black/40 focus:outline-none'
+  'w-full rounded-lg border border-white/30 bg-black/25 px-4 py-2.5 text-[15px] text-white placeholder:text-white/70 transition-colors duration-200 focus:border-white focus:bg-black/40 focus:outline-none'
 
 const types = [
   { key: 'quote', label: 'Free quote' },
@@ -31,19 +31,17 @@ export default function Hero() {
   const focusName = () =>
     setTimeout(() => document.getElementById('hf-name')?.focus({ preventScroll: true }), 300)
 
-  // নেভবারের Contact us চাপলে ফর্মের প্রথম ঘরে কার্সার যাবে
-  useEffect(() => {
-    const onHash = () => {
-      if (window.location.hash === '#hero-form') focusName()
+  // "Book a service appointment" বাটন:
+  // বড় স্ক্রিনে হিরোর ফর্ম, ছোট স্ক্রিনে নিচের Contact সেকশন
+  const chooseService = (e) => {
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      setType('service')
+      setSent(false)
+      focusName()
+    } else {
+      e.preventDefault()
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
     }
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
-  }, [])
-
-  const choose = (key) => {
-    setType(key)
-    setSent(false)
-    focusName()
   }
 
   const handleSubmit = (e) => {
@@ -55,124 +53,131 @@ export default function Hero() {
   }
 
   return (
-    <section className="relative flex min-h-[calc(100svh-8rem)] items-end overflow-hidden bg-charcoal text-white">
-      <video
-        ref={videoRef}
-        className="absolute inset-0 h-full w-full object-cover object-center"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        poster="/videos/hero-poster.jpg"
-      >
-        <source src="/videos/hero.mp4" type="video/mp4" />
-      </video>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/10" />
-
-      <div className="relative z-10 mx-auto grid w-full max-w-[1840px] gap-6 px-6 pb-8 pt-16 lg:grid-cols-[1.2fr_.8fr] lg:items-end lg:gap-10 lg:pb-12">
-        {/* বাঁ দিক: কাচের কার্ড */}
-        <div className="rounded-2xl border border-white/20 bg-black/30 p-6 shadow-2xl backdrop-blur-sm md:p-9">
-          <h1 className="font-display text-[clamp(34px,4.6vw,60px)] font-bold uppercase leading-[1.02]">
-            Garage doors sold, installed and fixed.
-          </h1>
-          <p className="mt-4 max-w-[32em] text-lg text-white/85">
-            Residential and commercial doors, openers and loading dock equipment, with
-            service for every brand across Anchorage and the Mat-Su Valley.
-          </p>
-
-          <div className="mt-7 flex flex-wrap gap-3">
-            <a href={site.phoneHref} className={solid}>Call {site.phone}</a>
-            <a href="#hero-form" onClick={() => choose('service')} className={outline}>
-              Book a service appointment
-            </a>
-            <a href="#hero-form" onClick={() => choose('quote')} className={outline}>
-              Get a free quote
-            </a>
-          </div>
-
-          <p className="mt-4 text-[15px] text-white/75">
-            Door stuck open or won’t close?{' '}
-            <a href={site.phoneHref} className="font-semibold text-white underline">
-              Call now for repair.
-            </a>
-          </p>
+    <section className="bg-charcoal text-white">
+      <div className="relative w-full">
+        {/* ভিডিও: পুরো প্রস্থ, সবসময় ১৬:৯ পুরো ফ্রেম */}
+        <div className="relative aspect-video w-full overflow-hidden lg:min-h-[620px]">
+          <video
+            ref={videoRef}
+            className="h-full w-full object-cover"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            poster="/videos/hero-poster.jpg"
+          >
+            <source src="/videos/hero.mp4" type="video/mp4" />
+          </video>
+          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/15 to-black/10" />
         </div>
 
-        {/* ডান দিক: কাচের ফর্ম */}
-        <aside
-          id="hero-form"
-          className="scroll-mt-4 rounded-2xl border border-white/30 bg-white/15 p-6 shadow-2xl backdrop-blur-xl md:p-8"
-        >
-          {sent ? (
-            <div className="flex min-h-[380px] flex-col items-center justify-center text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand">
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-7 w-7 fill-none stroke-white" strokeWidth="3">
-                  <path d="M5 12l5 5 9-10" />
-                </svg>
-              </span>
-              <h2 className="mt-4 font-display text-3xl font-bold">Thank you!</h2>
-              <p className="mt-2 text-white/85">We’ve received your message and will get back to you soon.</p>
-              <button type="button" onClick={() => setSent(false)} className={`${outline} mt-6`}>
-                Send another message
-              </button>
+        {/* কার্ড ও ফর্ম: বড় স্ক্রিনে ভিডিওর ওপরের দিকে (বাঁয়ে কার্ড, ডানে ফর্ম), ফোনে ভিডিওর নিচে */}
+        <div className="relative z-10 -mt-10 px-6 pb-8 lg:absolute lg:inset-x-0 lg:top-0 lg:mt-0 lg:flex lg:h-[min(100%,calc(100svh_-_7.5rem))] lg:px-[4%] lg:pb-0">
+          <div className="grid w-full gap-5 lg:my-auto lg:grid-cols-[1.15fr_.85fr] lg:items-center lg:gap-8">
+            {/* বাঁ দিক: কাচের কার্ড (ফর্মের উচ্চতার মাঝ বরাবর) */}
+            <div className="rounded-2xl border border-white/20 bg-black/10 p-5 shadow-2xl backdrop-blur-xl lg:self-end lg:p-7">
+              <h1 className="font-display text-[clamp(28px,3.2vw,50px)] font-bold uppercase leading-[1.02]">
+                Garage doors sold, installed and fixed.
+              </h1>
+              <p className="mt-3 max-w-[32em] text-base text-white/85 lg:text-lg">
+                Residential and commercial doors, openers and loading dock equipment, with
+                service for every brand across Anchorage and the Mat-Su Valley.
+              </p>
+
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a href={site.phoneHref} className={solid}>Call {site.phone}</a>
+                <a href="#hero-form" onClick={chooseService} className={outline}>
+                  Book a service appointment
+                </a>
+              </div>
+
+              <p className="mt-4 text-[15px] text-white/75">
+                Door stuck open or won’t close?{' '}
+                <a href={site.phoneHref} className="font-semibold text-white underline">
+                  Call now for repair.
+                </a>
+              </p>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="grid gap-3">
-              <div>
-                <h2 className="font-display text-3xl font-bold uppercase leading-none">Contact us</h2>
-                <p className="mt-1.5 text-sm text-white/80">
-                  Get a free estimate, ask a question, or book a service.
-                </p>
-              </div>
 
-              <div role="radiogroup" aria-label="What do you need?" className="flex flex-wrap gap-2">
-                {types.map((t) => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    role="radio"
-                    aria-checked={type === t.key}
-                    onClick={() => setType(t.key)}
-                    className={`rounded-full border px-4 py-1.5 font-nav text-xs font-bold uppercase tracking-wide transition-colors duration-200 ${
-                      type === t.key
-                        ? 'border-brand bg-brand text-white'
-                        : 'border-white/40 text-white hover:bg-white/20'
-                    }`}
-                  >
-                    {t.label}
+            {/* ডান দিক: কাচের ফর্ম (শুধু বড় স্ক্রিনে) */}
+            <aside
+              id="hero-form"
+              className="hidden scroll-mt-4 rounded-2xl border border-white/30 bg-white/10 p-5 shadow-2xl backdrop-blur-xl lg:block lg:p-6"
+            >
+              {sent ? (
+                <div className="flex min-h-[320px] flex-col items-center justify-center text-center">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-7 w-7 fill-none stroke-white" strokeWidth="3">
+                      <path d="M5 12l5 5 9-10" />
+                    </svg>
+                  </span>
+                  <h2 className="mt-4 font-display text-3xl font-bold">Thank you!</h2>
+                  <p className="mt-2 text-white/85">We’ve received your message and will get back to you soon.</p>
+                  <button type="button" onClick={() => setSent(false)} className={`${outline} mt-5`}>
+                    Send another message
                   </button>
-                ))}
-              </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="grid gap-2.5">
+                  <div>
+                    <h2 className="font-display text-2xl font-bold uppercase leading-none lg:text-3xl">
+                      Contact us
+                    </h2>
+                    <p className="mt-1 text-sm text-white/80">
+                      Get a free estimate, ask a question, or book a service.
+                    </p>
+                  </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="hf-name" className="sr-only">Name</label>
-                  <input id="hf-name" name="name" type="text" required autoComplete="name" placeholder="Name" className={field} />
-                </div>
-                <div>
-                  <label htmlFor="hf-phone" className="sr-only">Phone number</label>
-                  <input id="hf-phone" name="phone" type="tel" required autoComplete="tel" placeholder="Phone number" className={field} />
-                </div>
-                <div>
-                  <label htmlFor="hf-email" className="sr-only">Email address</label>
-                  <input id="hf-email" name="email" type="email" required autoComplete="email" placeholder="Email address" className={field} />
-                </div>
-                <div>
-                  <label htmlFor="hf-zip" className="sr-only">ZIP code</label>
-                  <input id="hf-zip" name="zip" type="text" inputMode="numeric" autoComplete="postal-code" placeholder="ZIP code" className={field} />
-                </div>
-              </div>
+                  <div role="radiogroup" aria-label="What do you need?" className="flex flex-wrap gap-2">
+                    {types.map((t) => (
+                      <button
+                        key={t.key}
+                        type="button"
+                        role="radio"
+                        aria-checked={type === t.key}
+                        onClick={() => setType(t.key)}
+                        className={`rounded-full border px-4 py-1.5 font-nav text-xs font-bold uppercase tracking-wide transition-colors duration-200 ${
+                          type === t.key
+                            ? 'border-brand bg-brand text-white'
+                            : 'border-white/40 text-white hover:bg-white/20'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
 
-              <div>
-                <label htmlFor="hf-msg" className="sr-only">How can we help?</label>
-                <textarea id="hf-msg" name="message" rows={3} required placeholder="How can we help?" className={`${field} resize-none`} />
-              </div>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="hf-name" className="sr-only">Name</label>
+                      <input id="hf-name" name="name" type="text" required autoComplete="name" placeholder="Name" className={field} />
+                    </div>
+                    <div>
+                      <label htmlFor="hf-phone" className="sr-only">Phone number</label>
+                      <input id="hf-phone" name="phone" type="tel" required autoComplete="tel" placeholder="Phone number" className={field} />
+                    </div>
+                    <div>
+                      <label htmlFor="hf-email" className="sr-only">Email address</label>
+                      <input id="hf-email" name="email" type="email" required autoComplete="email" placeholder="Email address" className={field} />
+                    </div>
+                    <div>
+                      <label htmlFor="hf-zip" className="sr-only">ZIP code</label>
+                      <input id="hf-zip" name="zip" type="text" inputMode="numeric" autoComplete="postal-code" placeholder="ZIP code" className={field} />
+                    </div>
+                  </div>
 
-              <button type="submit" className={`${solid} w-full`}>Submit form</button>
-            </form>
-          )}
-        </aside>
+                  <div>
+                    <label htmlFor="hf-msg" className="sr-only">How can we help?</label>
+                    <textarea id="hf-msg" name="message" rows={2} required placeholder="How can we help?" className={`${field} resize-none`} />
+                  </div>
+
+                  <button type="submit" className={`${solid} w-full`}>Submit form</button>
+                </form>
+              )}
+            </aside>
+          </div>
+        </div>
       </div>
     </section>
   )

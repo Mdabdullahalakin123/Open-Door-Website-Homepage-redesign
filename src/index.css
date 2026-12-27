@@ -18,3 +18,88 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+/* কনটেন্ট বাক্সে আটকে থাকবে না: স্ক্রিন যত বড়, কনটেন্টও তত চওড়া */
+[class*="max-w-[1840px]"] {
+  max-width: none;
+  padding-inline: clamp(1rem, 3vw, 7rem);
+}
+
+/* সব বাটনে হোভার করলে হাতের চিহ্ন */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* ───── স্ক্রল করলে ধীরে ফুটে ওঠা ───── */
+.reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ───── হিরোর শুরুর অ্যানিমেশন ───── */
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes heroZoom {
+  from { transform: scale(1.1); }
+  to { transform: scale(1); }
+}
+main > section:first-child video {
+  animation: heroZoom 16s ease-out both;
+}
+main > section:first-child .backdrop-blur-md {
+  animation: heroIn 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both;
+}
+main > section:first-child .backdrop-blur-xl {
+  animation: heroIn 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.55s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  main > section:first-child video,
+  main > section:first-child .backdrop-blur-md,
+  main > section:first-child .backdrop-blur-xl { animation: none; }
+}
+
+@media (min-width: 1920px) { html { font-size: 18px; } }
+@media (min-width: 2400px) { html { font-size: 22px; } }
+
+/* কম উচ্চতার বড় স্ক্রিনে হিরোর কার্ড ও ফর্ম কমপ্যাক্ট */
+@media (min-width: 1024px) and (max-height: 760px) {
+  main > section:first-child .backdrop-blur-md {
+    padding: 1.1rem 1.5rem;
+  }
+  main > section:first-child .backdrop-blur-md h1 {
+    font-size: clamp(24px, 3vw, 36px);
+  }
+  main > section:first-child .backdrop-blur-md p {
+    margin-top: 0.5rem;
+    font-size: 15px;
+  }
+  main > section:first-child .backdrop-blur-md a {
+    padding-block: 0.6rem;
+  }
+  main > section:first-child aside {
+    padding: 1rem 1.25rem;
+  }
+  main > section:first-child aside h2 {
+    font-size: 1.5rem;
+  }
+  main > section:first-child aside form {
+    gap: 0.5rem;
+  }
+  main > section:first-child aside input,
+  main > section:first-child aside textarea {
+    padding-block: 0.4rem;
+  }
+}

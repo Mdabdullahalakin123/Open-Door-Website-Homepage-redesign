@@ -1,99 +1,142 @@
 import { useEffect, useRef, useState } from "react";
 import { residential, commercial, openers } from "../data/products";
-
-const tabs = [
-  { key: "residential", label: "Residential", items: residential },
-  { key: "commercial", label: "Commercial", items: commercial },
-  { key: "openers", label: "Openers & Accessories", items: openers },
-];
+import { content } from "../data/content";
+import SectionHead from "./SectionHead";
+import Intro from "./Intro";
+import BgType from "./BgType";
 
 const GAP = 24; // কার্ডের মাঝের ফাঁক (px)
-const INTERVAL = 3000; // কত মিলিসেকেন্ড পরপর স্লাইড হবে
-const ONE_AT_A_TIME = false; // true দিলে একবারে ১টা কার্ড সরবে
+const INTERVAL = 4500; // অটো স্লাইডের সময় (মিলিসেকেন্ড)
+
+const Icon = ({ children }) => (
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    className="h-5 w-5 shrink-0 fill-none stroke-current"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    {children}
+  </svg>
+);
+
+const tabs = [
+  {
+    key: "residential",
+    label: "Residential",
+    items: residential,
+    icon: <Icon><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></Icon>,
+  },
+  {
+    key: "commercial",
+    label: "Commercial",
+    items: commercial,
+    icon: <Icon><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M8 8h2M8 12h2M8 16h2M3 21h18" /></Icon>,
+  },
+  {
+    key: "openers",
+    label: "Openers & Accessories",
+    items: openers,
+    icon: <Icon><rect x="8" y="2" width="8" height="20" rx="3" /><circle cx="12" cy="8" r="1.5" /><path d="M10 14h4M10 17h4" /></Icon>,
+  },
+];
+
+const Arrow = ({ dir }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-none stroke-current" strokeWidth="2.5">
+    <path d={dir === "left" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+  </svg>
+);
+
+const arrowBtn =
+  "absolute top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/5 text-white transition-colors duration-200 hover:border-brand hover:bg-brand md:flex";
 
 export default function Products() {
   const [active, setActive] = useState("residential");
   const [paused, setPaused] = useState(false);
+  const [bar, setBar] = useState({ left: 0, width: 100 });
   const scroller = useRef(null);
   const current = tabs.find((t) => t.key === active);
+  const b = content.betterDoors;
+  const canScroll = bar.width < 99;
 
-  const slideNext = () => {
+  const updateBar = () => {
+    const el = scroller.current;
+    if (!el) return;
+    setBar({
+      left: (el.scrollLeft / el.scrollWidth) * 100,
+      width: (el.clientWidth / el.scrollWidth) * 100,
+    });
+  };
+
+  const slide = (dir) => {
     const el = scroller.current;
     const first = el && el.firstElementChild;
     if (!first) return;
 
     const cardW = first.offsetWidth + GAP;
     const perView = Math.max(1, Math.round(el.clientWidth / cardW));
-    const step = ONE_AT_A_TIME ? cardW : perView * cardW;
+    const step = perView * cardW;
 
     const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 5;
-    if (atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
-    else el.scrollBy({ left: step, behavior: "smooth" });
+    const atStart = el.scrollLeft <= 5;
+
+    if (dir > 0 && atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
+    else if (dir < 0 && atStart) el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
+    else el.scrollBy({ left: dir * step, behavior: "smooth" });
   };
 
   // ট্যাব বদলালে শুরুতে ফিরে যাবে
   useEffect(() => {
     scroller.current?.scrollTo({ left: 0 });
+    updateBar();
+    window.addEventListener("resize", updateBar);
+    return () => window.removeEventListener("resize", updateBar);
   }, [active]);
 
   // অটো স্লাইড (মাউস বা আঙুল রাখলে থামবে)
   useEffect(() => {
     if (paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(slideNext, INTERVAL);
+    const id = setInterval(() => slide(1), INTERVAL);
     return () => clearInterval(id);
   }, [paused, active]);
 
+    // নেভবারের Residential / Commercial বাটন থেকে ট্যাব বদলানো
+  useEffect(() => {
+    const onSelect = (e) => {
+      if (tabs.some((t) => t.key === e.detail)) setActive(e.detail);
+    };
+    window.addEventListener("select-product-tab", onSelect);
+    return () => window.removeEventListener("select-product-tab", onSelect);
+  }, []);
+  
   return (
-    <section id="products" className="py-16 md:py-24">
-      <div className="mx-auto max-w-[1160px] px-6">
-        {/* ইনট্রো */}
-        <div className="grid items-center gap-12 md:grid-cols-2 md:gap-20">
-          <div>
-            <span aria-hidden="true" className="block h-1 w-14 bg-brand" />
-            <h2 className="mt-6 font-display text-[clamp(38px,5.2vw,62px)] font-bold uppercase leading-[.98] tracking-tight">
-              Better doors
-              <span className="block text-brand">&amp; better service</span>
-            </h2>
-            <h3 className="mt-5 font-nav text-sm font-bold uppercase tracking-[.16em] text-neutral-500">
-              Pioneer Door – your Overhead Door Company of Cook Inlet™
-            </h3>
+    <section id="products">
+      {/* ইনট্রো */}
+      <Intro />
 
-            <div aria-hidden="true" className="mt-6 flex items-center gap-3">
-              <span className="h-px w-16 bg-brand" />
-              <span className="h-px flex-1 bg-neutral-300" />
-            </div>
+      {/* পণ্য */}
+      <div id="product-list" className="relative overflow-hidden scroll-mt-24 bg-charcoal py-16 text-white md:py-24">
+        <BgType top="Garage Doors" bottom="Door Styles" />
+        <div className="relative mx-auto max-w-[1840px] px-6">
+          {/* ১) মাঝখানে শিরোনাম */}
+          <SectionHead
+            align="center"
+            as="h3"
+            size="md"
+            upper={false}
+            light
+            title={b.stylesTitle}
+            accent="hundreds of garage door styles"
+            className="mx-auto max-w-[28em]"
+          />
 
-            <p className="mt-6 text-lg leading-relaxed text-neutral-600">
-              We install and repair residential and commercial garage doors,
-              openers and accessories. Our experienced service team works on all
-              brands of overhead doors, so your home or business has safe,
-              reliable access every day.
-            </p>
-          </div>
-
-          <div className="relative">
-            <div
-              aria-hidden="true"
-              className="absolute -bottom-4 -right-4 h-full w-full rounded-xl border-2 border-brand/70"
-            />
-            <img
-              src="https://overheaddoorcookinlet.com/wp-content/uploads/2023/05/SignatureCarriage-580BNr-jpg.webp"
-              alt="Signature Carriage Collection Garage Doors"
-              className="relative aspect-[4/3] w-full rounded-xl object-cover shadow-lg shadow-black/10"
-            />
-          </div>
-        </div>
-
-        {/* পণ্য */}
-        <div className="mt-16 md:mt-24">
-          <h3 className="font-display text-[clamp(26px,3.2vw,36px)] font-bold leading-tight">
-            Choose from hundreds of garage door styles!
-          </h3>
-
+          {/* ২) আইকনসহ ক্যাটাগরির বাটন */}
           <div
             role="tablist"
-            className="mt-6 flex flex-wrap gap-x-10 gap-y-1 border-b-2 border-neutral-300"
+            aria-label="Product categories"
+            className="mt-9 flex flex-wrap justify-center gap-3"
           >
             {tabs.map((t) => (
               <button
@@ -102,59 +145,85 @@ export default function Products() {
                 role="tab"
                 aria-selected={active === t.key}
                 onClick={() => setActive(t.key)}
-                className={`-mb-0.5 border-b-4 hover:cursor-pointer pb-3 pt-1 font-nav text-base font-black uppercase tracking-wide transition-colors duration-200 md:text-lg ${
+                className={`inline-flex min-h-[52px] items-center gap-3 rounded-full border-2 px-6 font-nav text-sm font-black uppercase tracking-wide transition-colors duration-200 md:px-8 md:text-base ${
                   active === t.key
-                    ? "border-brand text-brand"
-                    : "border-transparent text-ink hover:border-neutral-400"
+                    ? "border-brand bg-brand text-white"
+                    : "border-white/25 text-white hover:border-white"
                 }`}
               >
+                {t.icon}
                 {t.label}
               </button>
             ))}
           </div>
 
+          {/* ৩) কার্ডের সারি, দুই পাশে তীর */}
           <div
-            ref={scroller}
+            className="relative mt-12 md:px-16"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
             onFocus={() => setPaused(true)}
             onBlur={() => setPaused(false)}
             onTouchStart={() => setPaused(true)}
             onTouchEnd={() => setPaused(false)}
-            className="mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {current.items.map((p) => (
-              <article
-                key={p.title}
-                className="group flex w-[85%] shrink-0 snap-start flex-col border border-neutral-200 bg-white transition-colors duration-200 hover:border-neutral-400 sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
-              >
-                <a href={p.link} className="block overflow-hidden">
-                  <img
-                    src={p.img}
-                    alt={p.title}
-                    loading="lazy"
-                    className="aspect-[16/10] w-full object-cover"
-                  />
-                </a>
-                <div className="flex flex-1 flex-col gap-3 p-5">
-                  <h3 className="font-display text-2xl font-bold leading-tight">
-                    <a
-                      href={p.link}
-                      className="transition-colors duration-200 group-hover:text-brand"
-                    >
+            {canScroll && (
+              <>
+                <button type="button" onClick={() => slide(-1)} aria-label="Previous" className={`${arrowBtn} left-0`}>
+                  <Arrow dir="left" />
+                </button>
+                <button type="button" onClick={() => slide(1)} aria-label="Next" className={`${arrowBtn} right-0`}>
+                  <Arrow dir="right" />
+                </button>
+              </>
+            )}
+
+            <div
+              ref={scroller}
+              onScroll={updateBar}
+              className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {current.items.map((p) => (
+                <article
+                  key={p.title}
+                  className="group flex w-[85%] shrink-0 snap-start flex-col sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
+                >
+                  <a href={p.link} className="block overflow-hidden rounded-xl bg-neutral-800">
+                    <img
+                      src={p.img}
+                      alt={p.title}
+                      loading="lazy"
+                      className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </a>
+
+                  <h3 className="mt-5 font-display text-[clamp(22px,1.7vw,34px)] font-bold leading-tight">
+                    <a href={p.link} className="transition-colors duration-200 group-hover:text-brand">
                       {p.title}
                     </a>
                   </h3>
+
                   <a
                     href={p.link}
-                    className="mt-auto font-nav text-sm font-bold uppercase tracking-wide text-brand hover:underline"
+                    className="mt-auto inline-flex w-fit items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 font-nav text-xs font-bold uppercase tracking-[.14em] text-white transition-colors duration-200 group-hover:border-brand group-hover:bg-brand"
+                    style={{ marginTop: "1.25rem" }}
                   >
-                    Read more
+                    {p.cta || "Read More"}
+                    <Arrow dir="right" />
                   </a>
-                </div>
-              </article>
-            ))}
+                </article>
+              ))}
+            </div>
           </div>
+
+          {canScroll && (
+            <div aria-hidden="true" className="mx-auto mt-10 h-1 max-w-[320px] overflow-hidden rounded-full bg-white/20">
+              <div
+                className="h-full rounded-full bg-brand transition-all duration-300"
+                style={{ marginLeft: `${bar.left}%`, width: `${bar.width}%` }}
+              />
+            </div>
+          )}
         </div>
       </div>
     </section>

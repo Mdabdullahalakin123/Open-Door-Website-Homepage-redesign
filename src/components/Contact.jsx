@@ -16,7 +16,7 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="bg-white py-16 md:py-24">
+    <section id="contact" className="bg-white py-16 md:py-24 lg:hidden">
       <div className="mx-auto grid max-w-[1160px] gap-12 px-6 lg:grid-cols-[.8fr_1.2fr] lg:gap-16">
         {/* বাঁ দিক: অফিসের তথ্য */}
         <div>
