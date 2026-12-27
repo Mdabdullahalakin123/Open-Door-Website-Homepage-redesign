@@ -31,7 +31,6 @@ export default function Hero() {
   const focusName = () =>
     setTimeout(() => document.getElementById('hf-name')?.focus({ preventScroll: true }), 300)
 
-  // "Book a service appointment" বাটন:
   // বড় স্ক্রিনে হিরোর ফর্ম, ছোট স্ক্রিনে নিচের Contact সেকশন
   const chooseService = (e) => {
     if (window.matchMedia('(min-width: 1024px)').matches) {
@@ -55,8 +54,8 @@ export default function Hero() {
   return (
     <section className="bg-charcoal text-white">
       <div className="relative w-full">
-        {/* ভিডিও: পুরো প্রস্থ, সবসময় ১৬:৯ পুরো ফ্রেম */}
-        <div className="relative aspect-video w-full overflow-hidden lg:min-h-[620px]">
+        {/* ভিডিও: ফোনে সবার ওপরে ফ্রেমে, বড় স্ক্রিনে পুরো প্রস্থে ব্যাকগ্রাউন্ড */}
+        <div className="relative aspect-video w-full overflow-hidden lg:min-h-[620px] max-lg:mx-auto max-lg:mt-5 max-lg:w-[calc(100%-2.5rem)] max-lg:rounded-2xl max-lg:border max-lg:border-white/20 max-lg:shadow-2xl">
           <video
             ref={videoRef}
             className="h-full w-full object-cover"
@@ -69,23 +68,23 @@ export default function Hero() {
           >
             <source src="/videos/hero.mp4" type="video/mp4" />
           </video>
-          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/15 to-black/10" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/15 to-black/10 max-lg:hidden" />
         </div>
 
-        {/* কার্ড ও ফর্ম: বড় স্ক্রিনে ভিডিওর ওপরের দিকে (বাঁয়ে কার্ড, ডানে ফর্ম), ফোনে ভিডিওর নিচে */}
-        <div className="relative z-10 -mt-10 px-6 pb-8 lg:absolute lg:inset-x-0 lg:top-0 lg:mt-0 lg:flex lg:h-[min(100%,calc(100svh_-_7.5rem))] lg:px-[4%] lg:pb-0">
+        {/* কার্ড ও ফর্ম: ফোনে ভিডিওর নিচে, বড় স্ক্রিনে ভিডিওর ওপর */}
+        <div className="relative z-10 px-5 pb-8 pt-7 lg:absolute lg:inset-x-0 lg:top-0 lg:flex lg:h-[min(100%,calc(100svh_-_7.5rem))] lg:px-[4%] lg:pb-0 lg:pt-0">
           <div className="grid w-full gap-5 lg:my-auto lg:grid-cols-[1.15fr_.85fr] lg:items-center lg:gap-8">
-            {/* বাঁ দিক: কাচের কার্ড (ফর্মের উচ্চতার মাঝ বরাবর) */}
-            <div className="rounded-2xl border border-white/20 bg-black/10 p-5 shadow-2xl backdrop-blur-xl lg:self-end lg:p-7">
-              <h1 className="font-display text-[clamp(28px,3.2vw,50px)] font-bold uppercase leading-[1.02]">
+            {/* বাঁ দিক: কাচের কার্ড (ফোনে বাক্স ছাড়া) */}
+            <div className="rounded-2xl border border-white/20 bg-black/30 p-5 shadow-2xl backdrop-blur-md lg:self-center lg:p-7 max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:text-center max-lg:shadow-none">
+              <h1 className="font-display text-[clamp(28px,3.2vw,50px)] font-bold uppercase leading-[1.02] max-lg:text-[clamp(32px,9vw,44px)]">
                 Garage doors sold, installed and fixed.
               </h1>
-              <p className="mt-3 max-w-[32em] text-base text-white/85 lg:text-lg">
+              <p className="mt-3 max-w-[32em] text-base text-white/85 lg:text-lg max-lg:mx-auto">
                 Residential and commercial doors, openers and loading dock equipment, with
                 service for every brand across Anchorage and the Mat-Su Valley.
               </p>
 
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-5 flex flex-wrap gap-3 max-sm:flex-col max-lg:justify-center">
                 <a href={site.phoneHref} className={solid}>Call {site.phone}</a>
                 <a href="#hero-form" onClick={chooseService} className={outline}>
                   Book a service appointment
@@ -103,7 +102,7 @@ export default function Hero() {
             {/* ডান দিক: কাচের ফর্ম (শুধু বড় স্ক্রিনে) */}
             <aside
               id="hero-form"
-              className="hidden scroll-mt-4 rounded-2xl border border-white/30 bg-white/10 p-5 shadow-2xl backdrop-blur-xl lg:block lg:p-6"
+              className="hidden scroll-mt-4 rounded-2xl border border-white/30 bg-white/15 p-5 shadow-2xl backdrop-blur-xl lg:block lg:p-6"
             >
               {sent ? (
                 <div className="flex min-h-[320px] flex-col items-center justify-center text-center">

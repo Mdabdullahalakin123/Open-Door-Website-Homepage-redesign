@@ -104,7 +104,7 @@ function Lightbox({ video, onClose }) {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [])
 
   return createPortal(
     <div
